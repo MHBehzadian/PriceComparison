@@ -1,4 +1,4 @@
-/* PriceComparison dashboard — vanilla JS, live over WebSocket. */
+/* Online price inquiry dashboard — vanilla JS, live over WebSocket. */
 "use strict";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -156,7 +156,7 @@ function showAuth(configured = true) {
   $("#app").classList.add("hidden");
   $("#auth").classList.remove("hidden");
   const setup = !configured;
-  $("#auth-sub").textContent = setup ? "اولین اجرا: یک نام کاربری و رمز عبور برای مدیر بسازید" : "ورود به پنل مقایسه قیمت";
+  $("#auth-sub").textContent = setup ? "اولین اجرا: یک نام کاربری و رمز عبور برای مدیر کل بسازید" : "ورود به نرم‌افزار";
   if (setup && !$("#auth-form [name=username]").value) $("#auth-form [name=username]").value = "admin";
   $("#auth-btn").textContent = setup ? "ساخت حساب و ورود" : "ورود";
   $("#auth-form").onsubmit = async (e) => {

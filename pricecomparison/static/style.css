@@ -1,18 +1,24 @@
-/* ---------- tokens ---------- */
+/* ---------- tokens ----------
+   Brand: Taraz Ista Mehr logo, orange #F1592D with charcoal #3A3A3C / #59595B.
+   White text on the orange is too faint (3.4:1), so buttons are charcoal in
+   the light theme and orange with dark text in the dark theme; text in the
+   accent colour uses a deeper (light) or lighter (dark) orange. */
 :root, :root[data-theme="dark"] {
-  --bg: #09090b;
-  --canvas: #0b0b0d;
-  --dot: #2a2a30;
-  --surface: #131316;
-  --surface2: #1a1a1f;
-  --line: #26262c;
-  --line2: #34343c;
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
-  --faint: #6b6b74;
-  --primary-bg: #fafafa;
-  --primary-fg: #09090b;
-  --accent: #60a5fa;
+  --brand: #f1592d;
+  --brand-soft: color-mix(in srgb, #f1592d 15%, transparent);
+  --bg: #141415;
+  --canvas: #161617;
+  --dot: #2c2c2f;
+  --surface: #1c1c1e;
+  --surface2: #252527;
+  --line: #2d2d30;
+  --line2: #3b3b3f;
+  --text: #f3f3f4;
+  --muted: #a9a9ad;
+  --faint: #77777c;
+  --primary-bg: #f1592d;
+  --primary-fg: #161617;
+  --accent: #f57a52;
   --up: #22c55e;
   --degraded: #f59e0b;
   --down: #ef4444;
@@ -29,19 +35,21 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
+  --brand: #f1592d;
+  --brand-soft: color-mix(in srgb, #f1592d 11%, transparent);
   --bg: #ffffff;
-  --canvas: #fbfbfb;
-  --dot: #d6d6db;
+  --canvas: #f7f7f8;
+  --dot: #dcdcdf;
   --surface: #ffffff;
-  --surface2: #f5f5f6;
-  --line: #e7e7ea;
-  --line2: #d8d8dd;
-  --text: #18181b;
-  --muted: #62626b;
-  --faint: #9d9da6;
-  --primary-bg: #18181b;
+  --surface2: #f4f4f5;
+  --line: #e6e6e8;
+  --line2: #d5d5d8;
+  --text: #2a2a2c;
+  --muted: #59595b;
+  --faint: #8e8e92;
+  --primary-bg: #3a3a3c;
   --primary-fg: #ffffff;
-  --accent: #2563eb;
+  --accent: #c9461c;
   --up: #16a34a;
   --degraded: #d97706;
   --down: #dc2626;
@@ -88,7 +96,7 @@ label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
 input, select, textarea {
   background: var(--surface); border: 1px solid var(--line2); border-radius: 9px; padding: 8px 10px; outline: none; min-height: 36px;
 }
-input:focus, select:focus, textarea:focus { border-color: var(--text); }
+input:focus, select:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
 textarea { min-height: 76px; resize: vertical; font-family: var(--mono); direction: ltr; font-size: 12.5px; }
 input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; accent-color: var(--text); padding: 0; margin: 0; }
 .check { display: flex; flex-direction: row; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
@@ -105,14 +113,22 @@ input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; accent-color:
 .topbar {
   position: sticky; top: 0; z-index: 20; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
   padding: 10px 18px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line); border-top: 3px solid var(--brand);
 }
-.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; direction: ltr; }
-.brand.big { font-size: 21px; justify-content: center; }
-.logo { width: 24px; height: 24px; border-radius: 7px; background: var(--text); display: inline-block; position: relative; }
-.logo::before { content: ""; position: absolute; left: 5px; right: 5px; bottom: 5px; height: 2.4px; background: var(--bg); border-radius: 2px; }
-.logo::after { content: ""; position: absolute; left: 6px; bottom: 8px; width: 3px; height: 6px; background: var(--bg); border-radius: 1px; box-shadow: 4.5px -4px 0 var(--bg), 9px 2px 0 var(--bg); }
-.ver { font-size: 11px; color: var(--faint); font-weight: 400; }
+.brand { display: flex; align-items: center; gap: 10px; }
+/* the logo sits on white in both themes: its lettering is charcoal */
+.brand-mark { width: 38px; height: 38px; border-radius: 10px; background: #fff; display: grid; place-items: center; flex: none;
+  box-shadow: inset 0 0 0 1px var(--line); }
+.brand-mark img { width: 32px; height: 32px; display: block; }
+.brand-text { display: grid; line-height: 1.35; }
+.brand-text b { font-size: 15px; font-weight: 700; }
+.brand-text small { font-size: 11.5px; color: var(--muted); }
+.ver { font-size: 11px; color: var(--faint); font-weight: 400; direction: ltr; }
+.auth-logo { justify-self: center; background: #fff; border-radius: 16px; padding: 10px 14px; box-shadow: inset 0 0 0 1px var(--line); }
+.auth-logo img { width: 128px; height: auto; display: block; }
+.auth-title { margin: 0; text-align: center; font-size: 19px; font-weight: 700; }
+.auth-card #auth-sub { text-align: center; margin: -6px 0 0; }
+.auth-card { border-top: 3px solid var(--brand); }
 .stats { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
 .stat { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
 .stat b { font-family: var(--mono); font-weight: 600; color: var(--text); }
@@ -138,7 +154,7 @@ main > * { min-width: 0; }
 .panel-head h3 { margin: 0; font-size: 14px; }
 .seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 9px; overflow: hidden; }
 .seg button { background: none; border: 0; padding: 5px 10px; cursor: pointer; font-size: 12px; color: var(--muted); }
-.seg button.on { background: var(--surface2); color: var(--text); }
+.seg button.on { background: var(--brand-soft); color: var(--text); box-shadow: inset 0 -2px 0 var(--brand); }
 
 .table-wrap { overflow: auto; max-height: 420px; }
 table.grid { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -374,3 +390,9 @@ td.own-price { white-space: nowrap; color: var(--muted); }
 .star.on { color: #eab308; }
 .star-btn.on { color: #b45309; border-color: color-mix(in srgb, #eab308 55%, var(--line2)); background: color-mix(in srgb, #eab308 12%, var(--surface)); }
 .fpick { display: grid; gap: 8px; max-height: 40vh; overflow: auto; padding: 2px; }
+
+/* ---------- brand accents ---------- */
+.pitem.on { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.panel-head h3 { display: flex; align-items: center; gap: 8px; }
+.panel-head h3::before { content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--brand); flex: none; }
+@media (max-width: 720px) { .brand-text small { display: none; } .brand-text b { font-size: 13.5px; } }

@@ -255,7 +255,7 @@ def create_app(data_dir: str | Path | None = None, fetcher: Fetcher | None = Non
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         loop = asyncio.create_task(mon.run()) if monitor_enabled else None
-        await mon.emit("info", "panel", f"پنل مقایسه قیمت {__version__} راه‌اندازی شد" + (" (حالت دمو)" if demo else ""))
+        await mon.emit("info", "panel", f"نرم‌افزار استعلام قیمت آنلاین {__version__} راه‌اندازی شد" + (" (حالت دمو)" if demo else ""))
         yield
         if loop:
             loop.cancel()
@@ -264,7 +264,7 @@ def create_app(data_dir: str | Path | None = None, fetcher: Fetcher | None = Non
         await fetcher.close()
         store.save()
 
-    app = FastAPI(title="PriceComparison", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(title="نرم‌افزار استعلام قیمت آنلاین", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None)
     app.state.store, app.state.monitor, app.state.auth = store, mon, auth
 
     def need_auth(request: Request) -> dict:

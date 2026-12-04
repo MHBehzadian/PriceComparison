@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PriceComparison</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Cpath d='M8 23h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='9' y='15' width='3.2' height='6' rx='1' fill='%23fff'/%3E%3Crect x='14.4' y='10' width='3.2' height='11' rx='1' fill='%23fff'/%3E%3Crect x='19.8' y='17' width='3.2' height='4' rx='1' fill='%2322c55e'/%3E%3C/svg%3E">
+<title>نرم‌افزار استعلام قیمت آنلاین</title>
+<link rel="icon" type="image/png" href="/static/logo-mark.png">
+<link rel="apple-touch-icon" href="/static/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <script>
@@ -22,8 +23,9 @@
 <body>
 <div id="auth" class="auth hidden">
   <form class="auth-card" id="auth-form">
-    <div class="brand big"><span class="logo"></span><span>PriceComparison</span></div>
-    <p class="muted" id="auth-sub">ورود به پنل مقایسه قیمت</p>
+    <div class="auth-logo"><img src="/static/logo.png" alt="تراز ایستا مهر"></div>
+    <h1 class="auth-title">نرم‌افزار استعلام قیمت آنلاین</h1>
+    <p class="muted" id="auth-sub">ورود به نرم‌افزار</p>
     <label>نام کاربری<input name="username" autocomplete="username" required></label>
     <label>رمز عبور<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
     <button class="btn primary wide" type="submit" id="auth-btn">ورود</button>
@@ -33,7 +35,8 @@
 
 <div id="app" class="hidden">
   <header class="topbar">
-    <div class="brand"><span class="logo"></span><span>PriceComparison</span><span class="ver" id="ver"></span></div>
+    <div class="brand"><span class="brand-mark"><img src="/static/logo-mark.png" alt="تراز ایستا مهر"></span>
+      <span class="brand-text"><b>نرم‌افزار استعلام قیمت آنلاین</b><small>تراز ایستا مهر <span class="ver" id="ver"></span></small></span></div>
     <div class="stats" id="stats"></div>
     <div class="actions">
       <span class="live" id="live" title="اتصال زنده به پنل"><i></i><span id="last-check">—</span></span>
