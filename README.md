@@ -229,14 +229,45 @@ powershell -ExecutionPolicy Bypass -File deploy\windows\install.ps1
 | کار | دستور (PowerShell به‌صورت Administrator) |
 |---|---|
 | وضعیت | `Get-ScheduledTask PriceComparison \| Get-ScheduledTaskInfo` |
-| توقف / اجرا | `Stop-ScheduledTask PriceComparison` / `Start-ScheduledTask PriceComparison` |
+| خاموش / روشن | بخش [خاموش و روشن کردن پنل](#خاموش-و-روشن-کردن-پنل) |
 | لاگ | `Get-Content C:\ProgramData\PriceComparison\panel.log -Tail 50` |
 | رمز جدید برای مدیر کل | `C:\PriceComparison\venv\Scripts\python -m pricecomparison --data C:\ProgramData\PriceComparison passwd --username admin` |
 | پشتیبان | `Copy-Item C:\ProgramData\PriceComparison D:\Backup\PriceComparison-$(Get-Date -Format yyyyMMdd) -Recurse` |
 | حذف پنل (داده‌ها می‌مانند) | `cd C:\PriceComparison; powershell -ExecutionPolicy Bypass -File deploy\windows\uninstall.ps1` |
 | حذف پنل و داده‌ها | همان دستور بالا با `-RemoveData` |
 
-**بازگردانی پشتیبان:** پنل را متوقف کنید (`Stop-ScheduledTask PriceComparison`)، محتوای پوشه پشتیبان را روی `C:\ProgramData\PriceComparison` کپی کنید و پنل را اجرا کنید (`Start-ScheduledTask PriceComparison`).
+**بازگردانی پشتیبان:** پنل را خاموش کنید (بخش بعد)، محتوای پوشه پشتیبان را روی `C:\ProgramData\PriceComparison` کپی کنید و پنل را روشن کنید.
+
+### خاموش و روشن کردن پنل
+
+پنل یک Scheduled Task است که اگر متوقف شود، **ظرف ۵ دقیقه خودش دوباره روشن می‌شود**. برای همین `Stop-ScheduledTask` به‌تنهایی کافی نیست و Task باید غیرفعال هم بشود. همه دستورها در PowerShell با Run as administrator.
+
+**خاموش کردن** (خاموش می‌ماند، حتی بعد از ری‌استارت ویندوز):
+
+```powershell
+Disable-ScheduledTask -TaskName PriceComparison | Out-Null
+Stop-ScheduledTask -TaskName PriceComparison
+Get-CimInstance Win32_Process -Filter "Name = 'python.exe'" |
+    Where-Object { $_.ExecutablePath -eq 'C:\PriceComparison\venv\Scripts\python.exe' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+```
+
+**بررسی خاموش بودن** (اگر چیزی چاپ نشد، پنل خاموش است):
+
+```powershell
+Get-NetTCPConnection -LocalPort 8090 -State Listen -ErrorAction SilentlyContinue
+```
+
+**روشن کردن:**
+
+```powershell
+Enable-ScheduledTask -TaskName PriceComparison | Out-Null
+Start-ScheduledTask -TaskName PriceComparison
+```
+
+**ری‌استارت:** اول دستورهای خاموش کردن، بعد روشن کردن.
+
+اجرای دوباره `install.ps1`، مثلاً موقع به‌روزرسانی، پنل را دوباره روشن می‌کند. برای حذف کامل پنل از `uninstall.ps1` استفاده کنید.
 
 ### سرور بدون دسترسی به pypi
 
