@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
@@ -730,8 +730,14 @@ def create_app(data_dir: str | Path | None = None, fetcher: Fetcher | None = Non
     # ---- static UI -----------------------------------------------------
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
+    # the page names its own files with the version, so a browser never keeps
+    # the previous release's script or styles after an update
+    page = (STATIC / "index.html").read_text(encoding="utf-8")
+    for asset in ("style.css", "app.js", "logo.png", "logo-mark.png"):
+        page = page.replace(f'"/static/{asset}"', f'"/static/{asset}?v={__version__}"')
+
     @app.get("/")
     async def index():
-        return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+        return HTMLResponse(page, headers={"Cache-Control": "no-cache"})
 
     return app

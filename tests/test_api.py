@@ -250,3 +250,14 @@ def test_units_api(env):
     assert c.put(f"/api/offers/{oa.id}/unit", json={"text": "سلام"}).status_code == 422
     c.put(f"/api/offers/{oa.id}/unit", json={"text": ""})
     assert store.offers[oa.id].qty_manual is None
+
+
+def test_page_names_assets_with_the_version(env):
+    from pricecomparison import __version__
+
+    c, _, _ = env
+    r = c.get("/")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+    for asset in ("style.css", "app.js", "logo.png", "logo-mark.png"):
+        assert f'/static/{asset}?v={__version__}' in r.text
+        assert c.get(f"/static/{asset}?v={__version__}").status_code == 200
