@@ -15,7 +15,8 @@ from typing import Awaitable, Callable, Protocol
 import httpx
 
 from . import units
-from .extract import ExtractError, Result, extract, parse_number
+from .extract import ExtractError, Result, extract, extract_row, parse_number
+from .tables import split_row_url
 from .models import Settings, Site
 from .store import host_of
 
@@ -26,6 +27,9 @@ class Fetcher(Protocol):
     async def page(self, url: str, settings: Settings) -> str: ...
 
     async def close(self) -> None: ...
+
+
+PAGE_TTL = 120  # seconds a fetched page is reused
 
 
 class FetchError(Exception):
@@ -75,6 +79,7 @@ def adapter_for(url: str):
 # ---------------------------------------------------------------- fetcher
 class HTTPFetcher:
     def __init__(self):
+        self._pages: dict[str, tuple[float, str]] = {}  # url -> (when, html)
         self._client: httpx.AsyncClient | None = None
         self._client_key: tuple = ()
         self._locks: dict[str, asyncio.Lock] = {}
@@ -108,6 +113,10 @@ class HTTPFetcher:
         return lock
 
     async def read(self, url: str, site: Site, settings: Settings) -> Result:
+        row = split_row_url(url)
+        if row:
+            html = await self.page(row[0], settings)
+            return await asyncio.to_thread(extract_row, html, row[1], site.unit)
         fn = adapter_for(url)
         if fn and not site.selector:
             return await self._get(url, settings, lambda client: fn(client, url))
@@ -115,6 +124,17 @@ class HTTPFetcher:
         return await asyncio.to_thread(extract, html, site.unit, site.selector, site.out_selector)
 
     async def page(self, url: str, settings: Settings) -> str:
+        # one price table holds many products: a check round reads its page once
+        hit = self._pages.get(url)
+        if hit and time.monotonic() - hit[0] < PAGE_TTL:
+            return hit[1]
+        html = await self._page(url, settings)
+        self._pages[url] = (time.monotonic(), html)
+        for k in [k for k, (t, _) in self._pages.items() if time.monotonic() - t >= PAGE_TTL]:
+            self._pages.pop(k, None)
+        return html
+
+    async def _page(self, url: str, settings: Settings) -> str:
         async def get(client: httpx.AsyncClient) -> str:
             r = await client.get(url)
             if r.status_code in (403, 429, 503):

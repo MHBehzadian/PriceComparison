@@ -18,6 +18,7 @@ DEFAULT_SITES: list[dict] = [
     {"name": "خانومی", "domains": ["khanoumi.com"]},
     {"name": "شهر ساختمانی", "domains": ["shahrsakhtemani.com"], "note": "مصالح ساختمانی"},
     {"name": "مصالح تهران", "domains": ["masaleh-tehran.ir"], "note": "مصالح ساختمانی"},
+    {"name": "آهن پرایس", "domains": ["ahanprice.com"], "note": "جدول قیمت آهن‌آلات؛ قیمت‌ها به ازای هر کیلو"},
 ]
 
 

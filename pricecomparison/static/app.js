@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 const METHOD = {
   api: "API سایت", jsonld: "داده ساختاریافته", meta: "متا تگ", microdata: "Microdata", woo: "ووکامرس",
-  nextdata: "JSON صفحه", selector: "CSS selector", text: "حدس از متن صفحه", listing: "صفحه دسته‌بندی",
+  nextdata: "JSON صفحه", selector: "CSS selector", text: "حدس از متن صفحه", listing: "صفحه دسته‌بندی", table: "جدول قیمت صفحه",
 };
 const UNIT = { auto: "خودکار", toman: "تومان", rial: "ریال" };
 const RANGES = [["7", "۷ روز"], ["30", "۳۰ روز"], ["90", "۹۰ روز"], ["all", "همه"]];
@@ -80,6 +80,13 @@ function short(v) {
 }
 const pct = (v) => `${nf1.format(v)}٪`;
 const site = (id) => S.sites.find((s) => s.id === id);
+// a link as people read it: no scheme, Persian letters instead of %D9%88…, and
+// a price-table row ("…#row=name") shown as "page › name"
+function prettyUrl(u) {
+  let t = String(u || "").replace(/^https?:\/\/(www\.)?/, "");
+  try { t = decodeURIComponent(t); } catch (_) { /* keep it encoded */ }
+  return t.replace("#row=", " › ");
+}
 const shopLink = (o, label) => `<a class="shop" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer">${label} ${ICON.go}</a>`;
 const product = (id) => S.products.find((p) => p.id === id);
 const offersOf = (pid) => S.offers.filter((o) => o.product_id === pid);
@@ -475,7 +482,7 @@ function offerTable(sm) {
     const method = o.method ? `<span class="chip ${o.method === "text" ? "warn" : ""}" title="${o.method === "text" ? "قیمت از متن صفحه حدس زده شده؛ بهتر است برای این سایت CSS selector تنظیم شود" : ""}">${esc(METHOD[o.method] || o.method)}</span>` : "—";
     return `<tr class="${isBest ? "best" : ""} ${o.enabled ? "" : "off"}">
       <td><a class="cs shop" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" title="باز کردن صفحه محصول در ${esc(sname(o.site_id))}"><i class="sw2" style="width:10px;height:10px;border-radius:3px;background:${siteColor(o.site_id, o.product_id)}"></i>${esc(sname(o.site_id))} ${ICON.go}</a>
-        <div><a class="url" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" title="${esc(o.url)}">${esc(o.url.replace(/^https?:\/\/(www\.)?/, ""))}</a></div></td>
+        <div><a class="url" href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" title="${esc(o.url)}">${esc(prettyUrl(o.url))}</a></div></td>
       <td class="own-price">${o.price ? toman(o.price) : "—"}${o.old_price ? `<div><span class="old">${num(o.old_price)}</span></div>` : ""}</td>
       <td><span class="unit-cell">${unitChip(o)}${isAdmin() ? `<button class="btn sm ghost" data-unit-offer="${o.id}" title="تعیین واحد فروش این سایت">ویرایش</button>` : ""}</span></td>
       <td class="price">${normCell}</td>

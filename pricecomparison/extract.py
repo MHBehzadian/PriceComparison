@@ -377,6 +377,21 @@ def page_title(soup: BeautifulSoup, found: Found) -> str:
     return ""
 
 
+def extract_row(html: str, name: str, site_unit: str = AUTO) -> Result:
+    """The price of one row of a price table (see tables.py)."""
+    from . import tables
+
+    row = tables.find_row(tables.read_tables(BeautifulSoup(html, "html.parser"), "", site_unit), name)
+    if row is None:
+        raise ExtractError(f"ردیف «{name}» در جدول قیمت صفحه پیدا نشد؛ شاید نامش در سایت عوض شده")
+    qty = row.qty.to_dict() if row.qty else None
+    if row.price is None:
+        return Result(None, "table", available=False, title=row.name, qty=qty)
+    if not MIN_TOMAN <= row.price <= MAX_TOMAN:
+        raise ExtractError(f"عدد خوانده‌شده ({row.price:,}) قیمت معقولی نیست")
+    return Result(row.price, "table", True, None, title=row.name, qty=qty)
+
+
 def extract(html: str, site_unit: str = AUTO, selector: str = "", out_selector: str = "") -> Result:
     soup = BeautifulSoup(html, "html.parser")
     found = read_selector(soup, selector, out_selector)

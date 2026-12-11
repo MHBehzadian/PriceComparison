@@ -5,6 +5,7 @@ Listing readers, first match wins:
   selector  the site's own "product link" CSS selector, if set in the panel
   woo       WooCommerce loops (ul.products li.product and common themes)
   itemlist  schema.org ItemList in JSON-LD
+  table     rows of a price table (name, weight, price...): one product each
   links     links whose address looks like a product page (/product/,
             ~id~123 on emalls, dkp-123, ...), with the price from the card
             around each link
@@ -23,7 +24,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from . import units
+from . import tables, units
 from .extract import parse_number, parse_price_text, to_toman, unit_in
 
 PRODUCT_PATH = re.compile(r"/product/|/products?/[^/]+|~id~\d+|/dkp-\d+|/p/\d+|/item/|/shop/[^/]+/[^/]+", re.I)
@@ -45,6 +46,7 @@ class Item:
     url: str
     price: int | None = None  # toman, as shown on the listing
     near: str = ""  # the card's text around the price, where "/ کیلوگرم" would be
+    qty: dict | None = None  # units.Qty, when the listing itself says (a price table)
 
 
 @dataclass
@@ -147,6 +149,8 @@ def read_itemlist(soup: BeautifulSoup, base: str) -> dict[str, Item]:
             if isinstance(node, list):
                 stack.extend(node)
             elif isinstance(node, dict):
+                if node.get("@type") == "BreadcrumbList":
+                    continue  # the page's "خانه ← ورق سیاه" trail, not its products
                 if node.get("@type") == "ListItem":
                     inner = node.get("item") if isinstance(node.get("item"), dict) else {}
                     url = node.get("url") or inner.get("url") or (node.get("item") if isinstance(node.get("item"), str) else "")
@@ -208,6 +212,16 @@ def guess_next(url: str, page_no: int) -> str | None:
     return None
 
 
+def read_table_items(soup: BeautifulSoup, base: str, site_unit: str) -> dict[str, Item]:
+    """Rows of price tables: each row is a product, addressed by its name."""
+    out: dict[str, Item] = {}
+    for r in tables.read_tables(soup, base, site_unit):
+        url = tables.row_url(base, r.name)
+        if url not in out:  # the same product listed twice on one page
+            out[url] = Item(r.name, url, r.price, "", r.qty.to_dict() if r.qty else None)
+    return out
+
+
 def parse_listing(html: str, base: str, site_unit: str = "auto", selector: str = "", next_selector: str = "") -> Listing:
     soup = BeautifulSoup(html, "html.parser")
     h1 = soup.find("h1")
@@ -216,6 +230,7 @@ def parse_listing(html: str, base: str, site_unit: str = "auto", selector: str =
         ("selector", lambda: read_selector(soup, base, selector, site_unit) if selector else {}),
         ("woo", lambda: read_woo(soup, base, site_unit)),
         ("itemlist", lambda: read_itemlist(soup, base)),
+        ("table", lambda: read_table_items(soup, base, site_unit)),
         ("links", lambda: read_links(soup, base, site_unit)),
     ):
         found = fn()

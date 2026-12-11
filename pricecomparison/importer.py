@@ -110,7 +110,7 @@ class Importer:
             new = [it for it in listing.items if it.url not in seen_items]
             for it in new:
                 seen_items.add(it.url)
-                q = units.resolve(it.name, it.near)
+                q = units.Qty.from_dict(it.qty) or units.resolve(it.name, it.near)
                 out.append(Candidate(name=it.name, url=it.url, site_id=site.id, price=it.price, qty=q.to_dict() if q else None))
             src.found = len(seen_items)
             await self._send(job)
